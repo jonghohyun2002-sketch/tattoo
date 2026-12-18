@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>타투 도안 만들기</title>
-<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 꾸미기 화면에서 메뉴 이름, 색, 탭 순서를 바꿀 수 있다. 보라색 작업대 위에 흰 종이가 놓인 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
+<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 보라색 작업대 위에 흰 종이가 놓인 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#2a1c63;--deep:#1d1248;--line:#6a59b5;--ink:#fff;--soft:#d3cbf2;--red:#ff5b4a;--paper:#fff;--ph:42vh;--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
@@ -33,7 +33,10 @@ button:disabled{opacity:.4;cursor:default}
 .row+.row,.row+p,.row+div,div+.row,textarea+.row,input+.row,details+.row{margin-top:10px}
 #side{display:contents}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:sticky;top:calc(var(--ph) + 24px);z-index:2;background:var(--bg);padding-bottom:8px}
-#tabs button{padding:6px 2px;font-size:15px;word-break:keep-all}
+#tabs button{padding:7px 2px 6px;font-size:13px;line-height:1.1;word-break:keep-all;display:grid;justify-items:center;gap:4px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tabs .ic{width:24px;height:24px}
+button:has(>.ic),.pick:has(>.ic){display:inline-flex;align-items:center;gap:7px}
 #info{margin:6px 0 10px}
 section{border-top:1.5px solid var(--line);padding:16px 0}
 .panel>section:first-child{border-top:0;padding-top:4px}
@@ -50,16 +53,6 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 .job b{display:block;overflow-wrap:anywhere}
 .key{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 [hidden]{display:none!important}
-#look{position:fixed;inset:0;z-index:50;background:var(--deep);overflow:auto;padding:16px max(16px,3vw) 48px}
-#look .lk{max-width:720px;margin:auto}
-#look .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-#look .tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;min-height:52px;border-top:1px solid var(--line)}
-#look .tr button{padding:8px 12px;min-width:44px}
-#look input[type=color]{width:60px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:none;padding:2px}
-#look input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
-#look label.tx{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
-#look label.tx span{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
-#look textarea{min-height:110px;font-size:13px}
 @media(max-height:520px){:root{--ph:78vh}#stage,#tabs{position:static}}
 @media(min-width:860px){:root{--ph:min(78vh,800px)}main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:16px 36px;padding-top:20px}header{grid-column:1/-1}h1{font-size:44px}#stage{align-self:start;top:12px;padding-top:0}#side{display:block}#tabs{position:static}}
 </style></head><body>
@@ -301,9 +294,29 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Mat
 const design=mk(1,1), layer=mk(1,1), view=$('view');
 const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
 const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><output id="o-${k}"></output></label>`;
-$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${n}</button>`).join('');
+// Line icons drawn with the text colour, so they follow pressed and normal states
+const IC={design:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
+  draw:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>',
+  body:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  jobs:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  photo:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  crop:'<path d="M6.1 1L6 16a2 2 0 0 0 2 2h15M1 6.1L16 6a2 2 0 0 1 2 2v15"/>',
+  orig:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  mirror:'<path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z"/>',
+  bg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M2 2l20 20"/>',
+  inv:'<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/>',
+  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  erase:'<path d="M20 20H7l-4-4a1.4 1.4 0 0 1 0-2L13 4a1.4 1.4 0 0 1 2 0l5 5a1.4 1.4 0 0 1 0 2l-9 9M9 9l6 6"/>',
+  text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  undo:'<path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+  redo:'<path d="M21 7v6h-6M3 17a9 9 0 0 1 15-6.7L21 13"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
 $('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
-$('colors').innerHTML=btns(COLORS,'color');$('tools').innerHTML=btns(TOOLS,'tool');
+$('colors').innerHTML=btns(COLORS,'color');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
 $('fonts').innerHTML=FONTS.map(([f,n],i)=>`<button data-font="${i}" style="font-family:'${f}','Song Myung',serif;font-weight:400;font-size:19px">${n}</button>`).join('');
 $('sliders').innerHTML=SL.map(slider).join('');$('sliders2').innerHTML=SL2.map(slider).join('');
 $('brushbox').innerHTML=slider(['brush','굵기',1,60]);
@@ -651,89 +664,5 @@ rose();
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({texts,text:$('text').value}));
 if(hot&&hot.ready)hot.ready(d=>{if(d&&Array.isArray(d.texts)&&d.texts.length){texts=d.texts;for(const t of texts)loadFont(t);refresh()}if(d&&d.text)$('text').value=d.text});
-}
-</script>
-<script>
-/* Look editor: menu words, colours, tab order. Opens with #owner in the address or five quick taps on the title.
-   Changes stay in this browser; LOOK_BASE holds settings baked in for everyone. */
-{
-const LOOK_BASE={};
-const LK='tattoo-look-v1',root=document.documentElement,$=id=>document.getElementById(id),orig=new WeakMap();
-const COLS=[['--bg','바탕색'],['--deep','진한 바탕'],['--line','테두리'],['--red','강조색'],['--paper','종이색'],['--ink','글자색'],['--soft','설명 글자색']];
-const hex=v=>{v=v.trim();return/^#[0-9a-f]{3}$/i.test(v)?'#'+[...v.slice(1)].map(c=>c+c).join(''):v};
-const css0={};for(const[k]of COLS)css0[k]=hex(getComputedStyle(root).getPropertyValue(k));
-const clean=o=>{o=o&&typeof o==='object'?o:{};const arr=a=>Array.isArray(a)?a.filter(v=>typeof v==='string'):[],obj=a=>{const r={};if(a&&typeof a==='object')for(const k in a)if(typeof a[k]==='string')r[k]=a[k];return r};return{text:obj(o.text),color:obj(o.color),tabs:arr(o.tabs),hideTabs:arr(o.hideTabs),hideModes:arr(o.hideModes)}};
-let look=clean(LOOK_BASE);try{const s=localStorage.getItem(LK);if(s)look=clean(JSON.parse(s))}catch{}
-const save=()=>{try{localStorage.setItem(LK,JSON.stringify(look))}catch{}};
-const skip=n=>{for(let e=n.parentElement;e;e=e.parentElement)if(e.id==='look'||/^(SCRIPT|STYLE|TEXTAREA|OUTPUT|TITLE)$/.test(e.tagName))return true;return false};
-function nodes(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())if(n.data.trim()&&!skip(n))a.push(n);return a}
-let title0=document.title;const done=new WeakMap(),tabs0=[...$('tabs').children].map(b=>b.dataset.tab);
-function applyText(){
-  // a node keeps its original word unless the app itself wrote something new into it
-  for(const n of nodes()){const cur=n.data.trim();let o=orig.get(n);if(o===undefined||(cur!==o&&cur!==done.get(n)))o=cur;orig.set(n,o);const want=look.text[o]||o;if(cur!==want)n.data=want;done.set(n,want)}
-  document.title=look.text[title0]||title0;
-}
-const mo=new MutationObserver(()=>{applyText();mo.takeRecords()});
-function applyLayout(){
-  for(const[k]of COLS)look.color[k]?root.style.setProperty(k,look.color[k]):root.style.removeProperty(k);
-  const T=$('tabs'),bs=[...T.children],keys=bs.map(b=>b.dataset.tab),order=look.tabs.filter(k=>keys.includes(k));
-  for(const k of tabs0)if(!order.includes(k))order.push(k);
-  for(const k of order)T.append(bs.find(b=>b.dataset.tab===k));
-  let n=0;for(const b of bs){const h=b.dataset.tab!=='design'&&look.hideTabs.includes(b.dataset.tab);b.hidden=h;if(!h)n++;if(h&&b.getAttribute('aria-selected')==='true')T.querySelector('[data-tab=design]').click()}
-  T.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
-  const ms=[...$('modes').children];for(const b of ms)b.hidden=look.hideModes.includes(b.dataset.mode);if(ms.every(b=>b.hidden))ms[0].hidden=false;
-}
-function apply(){applyLayout();applyText();mo.takeRecords()}
-const el=(t,p={},...c)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...c);return e};
-const label=b=>b.textContent.trim();
-let box=null,back=null;
-function build(){
-  const L=box.querySelector('.lk');L.textContent='';
-  const close=el('button',{className:'main',textContent:'닫기',onclick:shut});
-  L.append(el('div',{className:'top'},el('h1',{textContent:'꾸미기'}),close),
-    el('p',{textContent:'여기서 바꾼 내용은 이 기기에서만 보입니다. 손님 화면에도 적용하려면 맨 아래 \'설정 복사\'를 누르고 Claude에게 붙여 보내 주세요.'}));
-  const sec=(h,...c)=>L.append(el('section',{},el('h2',{textContent:h}),...c));
-  // colours
-  sec('색',...COLS.map(([k,n])=>{const i=el('input',{type:'color',value:look.color[k]||css0[k],oninput:()=>{look.color[k]=i.value;save();applyLayout()}});i.setAttribute('aria-label',n);
-    const r=el('button',{textContent:'원래대로',onclick:()=>{delete look.color[k];i.value=css0[k];save();applyLayout()}});return el('div',{className:'tr'},el('span',{textContent:n}),i,r)}));
-  // tabs
-  const tabs=[...$('tabs').children];
-  sec('메뉴 순서와 보이기',...tabs.map((b,i)=>{const k=b.dataset.tab,mv=d=>{const o=tabs.map(t=>t.dataset.tab),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];look.tabs=o;save();applyLayout();build();box.querySelector(`[data-mv="${k}${d}"]`)?.focus()};
-    const up=el('button',{textContent:'위로',disabled:!i,onclick:()=>mv(-1)}),dn=el('button',{textContent:'아래로',disabled:i===tabs.length-1,onclick:()=>mv(1)});up.dataset.mv=k+'-1';dn.dataset.mv=k+'1';
-    const c=el('input',{type:'checkbox',checked:!look.hideTabs.includes(k),disabled:k==='design',onchange:()=>{look.hideTabs=look.hideTabs.filter(x=>x!==k);if(!c.checked)look.hideTabs.push(k);save();applyLayout()}});c.setAttribute('aria-label',label(b)+' 보이기');
-    return el('div',{className:'tr'},el('span',{textContent:label(b)+(k==='design'?' (항상 보임)':'')}),up,dn,c)}),
-    el('p',{textContent:'위로·아래로는 메뉴 순서(왼쪽부터), 네모 칸은 보이기입니다.',style:'margin-top:8px'}));
-  // styles
-  sec('스타일 보이기',...[...$('modes').children].map(b=>{const k=b.dataset.mode,c=el('input',{type:'checkbox',checked:!look.hideModes.includes(k),onchange:()=>{look.hideModes=look.hideModes.filter(x=>x!==k);if(!c.checked)look.hideModes.push(k);save();applyLayout()}});c.setAttribute('aria-label',label(b)+' 보이기');return el('div',{className:'tr'},el('span',{textContent:label(b)}),el('span'),el('span'),c)}));
-  // words
-  const seen=new Set([title0]);for(const n of nodes())seen.add(orig.get(n)||n.data.trim());for(const k in look.text)seen.add(k);
-  const words=[...seen].filter(t=>/[가-힣A-Za-z]/.test(t)&&t.length<=200);
-  const find=el('input',{type:'text',placeholder:'찾을 글자',autocomplete:'off'});find.setAttribute('aria-label','바꿀 글자 찾기');
-  const list=el('div');
-  const rows=words.map(o=>{const i=el('input',{type:'text',value:look.text[o]||'',placeholder:o,maxLength:200,oninput:()=>{const v=i.value.trim();v&&v!==o?look.text[o]=v:delete look.text[o];save();applyText();mo.takeRecords()}});
-    const r=el('label',{className:'tx'},el('span',{textContent:o===title0?o+' (브라우저 탭 제목)':o}),i);r.dataset.o=o;return r});
-  list.append(...rows);
-  find.oninput=()=>{const q=find.value.trim();for(const r of rows)r.hidden=!!q&&!r.dataset.o.includes(q)&&!(look.text[r.dataset.o]||'').includes(q)};
-  sec('글자 바꾸기',el('p',{textContent:'회색 글자가 지금 화면의 글자입니다. 칸에 새 글자를 적으면 바로 바뀌고, 칸을 비우면 원래대로 돌아갑니다. 버튼을 눌러야 나오는 글자는 한 번 나온 뒤에 이 목록에 생깁니다.'}),find,list);
-  // export / import
-  const ta=el('textarea',{value:JSON.stringify(look)});ta.setAttribute('aria-label','설정 내용');
-  const msg=el('p',{style:'margin-top:8px'});
-  sec('설정 복사와 붙여넣기',el('p',{textContent:'설정 복사를 눌러 Claude에게 보내면 손님 화면에도 똑같이 적용해 드립니다. 다른 기기의 설정을 칸에 붙여 넣고 적용할 수도 있습니다.'}),ta,
-    el('div',{className:'row'},
-      el('button',{className:'main',textContent:'설정 복사',onclick:async()=>{ta.value=JSON.stringify(look);try{await navigator.clipboard.writeText(ta.value);msg.textContent='복사했습니다. Claude에게 붙여 넣어 보내 주세요.'}catch{ta.select();msg.textContent='자동 복사가 막혀 있습니다. 칸의 글자를 길게 눌러 전체 선택 후 복사해 주세요.'}}}),
-      el('button',{textContent:'붙여 넣은 설정 적용',onclick:()=>{try{look=clean(JSON.parse(ta.value));save();apply();build();box.querySelector('h1').focus()}catch{msg.textContent='설정 내용을 읽지 못했습니다. 복사한 글자 전체를 붙여 넣었는지 확인해 주세요.'}}}),
-      sureBtn('이 기기 꾸미기 모두 지우기',()=>{try{localStorage.removeItem(LK)}catch{}look=clean(LOOK_BASE);apply();build()})),msg);
-  return close;
-}
-function sureBtn(t,f){const b=el('button',{textContent:t});let arm=0;b.onclick=()=>{if(!arm){b.textContent='한 번 더 누르면 지워집니다';arm=setTimeout(()=>{arm=0;b.textContent=t},4000);return}clearTimeout(arm);arm=0;f()};return b}
-function open(){
-  if(box)return;back=document.activeElement;box=el('div',{id:'look'},el('div',{className:'lk'}));box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','꾸미기');
-  document.body.append(box);document.body.style.overflow='hidden';build().focus();
-}
-function shut(){if(!box)return;box.remove();box=null;document.body.style.overflow='';if(location.hash==='#owner')try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(back&&back.focus)back.focus()}
-addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-const check=()=>{if(location.hash==='#owner')open()};addEventListener('hashchange',check);
-let taps=[];document.querySelector('header h1').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];open()}});
-apply();mo.observe(document.body,{childList:true,subtree:true,characterData:true});check();
 }
 </script></body></html>
