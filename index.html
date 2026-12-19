@@ -486,7 +486,7 @@ async function startCam(){
     video.srcObject=cam;await video.play();artCache=null;liveSay('한 손가락으로 옮기고, 두 손가락으로 크기와 각도를 바꾸세요. 찍은 뒤에는 기울이고 휘어 맞출 수 있습니다.');loop();
   }catch(e){stopCam();
     if(hosted)liveSay('이 Claude 페이지 안에서는 카메라를 켤 수 없습니다.'+(EXT?' 아래 주소를 휴대폰 브라우저에서 열면 실시간 카메라를 쓸 수 있습니다.':''),EXT||null);
-    else liveSay(e&&e.name==='NotAllowedError'?'카메라 사용이 막혀 있습니다. 브라우저 주소창의 자물쇠 표시에서 카메라를 허용한 뒤 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 카메라가 있는 기기에서, https 주소로 열었는지 확인해 주세요.')}
+    else liveSay(e&&e.name==='NotAllowedError'?window.TattooApp?'카메라 사용이 막혀 있습니다. 휴대폰 설정의 앱 목록에서 타투 도안을 골라 카메라를 허용해 주세요.':'카메라 사용이 막혀 있습니다. 브라우저 주소창의 자물쇠 표시에서 카메라를 허용한 뒤 다시 눌러 주세요.':'카메라를 켜지 못했습니다. 카메라가 있는 기기에서, https 주소로 열었는지 확인해 주세요.')}
   refresh();
 }
 const what=()=>cropping?'crop':tab==='body'?(cam?'live':'body'):tab==='design'&&showOrig?'orig':'design';
@@ -614,6 +614,9 @@ async function save(make,name){
   note='파일을 만드는 중입니다.';ui();await wait(30);
   try{
     const data=await make();
+    if(window.TattooApp){ // inside the Android app: the app writes the file itself
+      const u=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(data)}),where=window.TattooApp.save(name,data.type,u.slice(u.indexOf(',')+1));
+      if(!where)throw 0;note=`${where}의 '타투 도안'에 저장했습니다.`;ui();return}
     if(dl)await dl.save({filename:name,data});
     else if(hosted){note='지금은 저장 기능을 쓸 수 없습니다. 잠시 뒤 다시 눌러 주세요.';ui();return}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
