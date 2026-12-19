@@ -33,7 +33,9 @@ button:disabled{opacity:.4;cursor:default}
 #camshot{display:flex;width:76px;height:76px;margin:16px auto 14px;padding:0;border-radius:50%;background:#fff;color:#161616;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #161616}
 #camshot .ic{width:32px;height:32px}#camshot:active{background:var(--red)}
 .row~#livehelp{margin-top:12px}
-#grip{flex-wrap:nowrap}#grip>button{padding:10px 6px}#grip>#posereset{flex:0 0 46px;padding:0}
+#grip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#grip>button{flex-direction:column;gap:4px;min-height:56px;padding:5px 2px;font-size:13px}
+.row:has(>#bodysave:not([hidden])){justify-content:center;gap:28px}
+#bodypick:not(.main),#bodysave{flex:0 0 52px;height:52px;padding:0;border-radius:50%}#bodypick:not(.main) .ic,#bodysave .ic{width:26px;height:26px}
 .row+#fit,#fit #bodysl{margin-top:8px}
 #hint{color:#444;text-align:center;max-width:19em;margin:0;font-size:16px}
 #busy{position:absolute;right:12px;top:8px;background:#161616;color:#fff;padding:4px 12px;border-radius:14px;font-size:14px}
@@ -122,6 +124,7 @@ summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-rig
 @media(max-width:559px) and (max-height:811px),(max-width:859px) and (min-height:521px) and (max-height:811px){
   #side{height:min(62vh,440px);height:min(62svh,440px);padding-top:8px}#info{margin-bottom:5px}#pager{margin-bottom:6px}#pager button{min-height:40px}
   .panel>section,.panel>section:first-child{padding-top:4px;padding-bottom:2px}
+  #bodypick:not(.main),#bodysave{flex-basis:46px;height:46px;min-height:0}#grip>button{min-height:50px;gap:2px;padding:3px 2px}
   .tiles>button{min-height:66px;padding:6px 4px;gap:5px}label.s{min-height:42px}#fonts{gap:6px}#fonts button{min-height:40px}
   #modes,#colors{margin-top:10px}.row+.row,.row~p,.row+div,div+.row,details+.row{margin-top:8px}.fine{margin-top:0}.notes{margin-top:8px}.notes li{padding-top:1px;padding-bottom:1px}.notes li::before{top:8px}#keep{min-height:50px}#tabs{padding-top:2px}
 }
@@ -171,8 +174,8 @@ summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-rig
 <div id="livehelp"><p>카메라 화면 위에 도안을 띄워 몸에 대 봅니다. 도안은 화면에 고정되어 몸을 따라가지 않습니다.</p>
 <p>몸 사진과 카메라 화면은 밖으로 보내지 않습니다.</p></div></section>
 <section data-label="몸 사진"><h2>몸 사진</h2>
-<div class="row"><label class="pick main">몸 사진 넣기<input id="bodyfile" type="file" accept="image/*"></label><button id="bodysave">합친 사진 저장</button></div>
-<div id="fit"><div class="row" id="grip" role="group" aria-label="끌어서 할 일"><button data-grip="move">옮기기</button><button data-grip="tilt">기울이기</button><button data-grip="bend">휘기</button><button id="posereset" aria-label="도안 위치와 모양을 처음으로"></button></div>
+<div class="row"><label class="pick main" id="bodypick"><span>몸 사진 넣기</span><input id="bodyfile" type="file" accept="image/*"></label><button id="bodysave" aria-label="합친 사진 저장"></button></div>
+<div id="fit"><div class="row" id="grip" role="group" aria-label="끌어서 할 일"><button data-grip="move">옮기기</button><button data-grip="tilt">기울이기</button><button data-grip="bend">휘기</button><button id="posereset" aria-label="도안 위치와 모양을 처음으로">리셋</button></div>
 <div id="bodysl"></div></div></section>
 </div>
 <div class="panel" id="p-save" hidden>
@@ -384,7 +387,8 @@ const design=mk(1,1), layer=mk(1,1), view=$('view');
 const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
 const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input class="num" id="o-${k}" type="text" inputmode="${a<0?'text':'decimal'}" autocomplete="off" aria-label="${n} 숫자로 입력"></label>`;
 // Line icons drawn with the text colour, so they follow pressed and normal states
-const IC={camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3M9.5 11a3.5 3.5 0 0 0 5 5"/>',camflip:'<path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/>',
+const IC={move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',tilt:'<path d="M5 3l14 4v10L5 21zM12 1.5v3M12 19.5v3"/>',bend:'<path d="M3 8q9-7 18 0v11q-9-7-18 0zM12 4.5v11"/>',
+  camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3M9.5 11a3.5 3.5 0 0 0 5 5"/>',camflip:'<path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/>',
   reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
   design:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
   draw:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>',
@@ -404,7 +408,8 @@ const IC={camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2
   redo:'<path d="M21 7v6h-6M3 17a9 9 0 0 1 15-6.7L21 13"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
-for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['bodysave','save'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const b of document.querySelectorAll('#grip [data-grip]'))b.insertAdjacentHTML('afterbegin',ic(b.dataset.grip));
 for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
 $('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
 $('colors').innerHTML=COLORS.map(([v,n])=>`<button data-color="${v}"><span class="dot" style="background:${v}"></span>${n}</button>`).join('');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
@@ -523,7 +528,7 @@ function ui(){
   press('bg',st.bg);press('inv',st.inv);press('mirror',st.mirror);press('orig',showOrig);press('flip',flip);press('check',checking);
   $('undo').disabled=!ops.length;$('redoop').disabled=!undone.length;
   const t=texts[sel];$('deltext').disabled=!t;$('textopts').hidden=!t;if(t){set('tsize',t.z);set('trot',t.r,'°');mark('fonts','font',t.f)}
-  $('bodysave').disabled=!body;$('fit').hidden=!body&&!cam;
+  $('bodysave').hidden=!body;$('bodypick').classList.toggle('main',!body);$('bodypick').querySelector('span').hidden=!!body;$('bodyfile').setAttribute('aria-label',body?'다른 몸 사진 넣기':'몸 사진 넣기');$('fit').hidden=!body&&!cam;
   {const b=$('live'),on=!!cam;if(b.dataset.on!==String(on)){b.dataset.on=on;b.className=on?'':'main';b.innerHTML=on?ic('camoff'):ic('body')+'실시간 카메라 켜기';if(on)b.setAttribute('aria-label','카메라 끄기');else b.removeAttribute('aria-label')}}$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam;
   view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',!!cropping||tab==='body'||(tab==='draw'&&tool==='text'));
   if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
