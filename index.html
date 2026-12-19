@@ -2,82 +2,118 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>타투 도안 만들기</title>
-<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 보라색 작업대 위에 흰 종이가 놓인 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
+<meta name="claude:search" content="사진을 넣으면 타투 도안으로 바꿔 주는 도구. 라인, 블랙워크, 도트, 빗금, 음영을 미리보기로 비교해 고르고, 펜과 지우개와 글자로 다듬고, 몸 사진이나 실시간 카메라 화면에 얹어 본 뒤 실제 크기 PNG나 여러 장짜리 A4로 저장한다. 위는 흰 종이, 아래는 먹색 도구판에 주홍 버튼이 있는 모양. Photo to tattoo stencil maker, tattoo flash generator, tattoo try-on.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Cinzel&family=East+Sea+Dokdo&family=Great+Vibes&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&family=Song+Myung&family=UnifrakturCook:wght@700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#2a1c63;--deep:#1d1248;--line:#6a59b5;--ink:#fff;--soft:#d3cbf2;--red:#ff5b4a;--paper:#fff;--ph:42vh;--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+/* White drawing table on top, ink-black tool tray below it. Vermilion marks the one main action and the picked style */
+:root{color-scheme:dark;--bg:#161616;--tile:#2a2a2a;--on:#474747;--line:#3a3a3a;--ink:#fff;--soft:#b9b9b9;--red:#ff5b4a;--paper:#fff;--ph:42vh;--f:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 @supports(height:1svh){:root{--ph:42svh}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
-main{max-width:1240px;margin:auto;padding:14px max(16px,3vw) 40px}
-header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:6px}
-h1{font:400 28px/1.05 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}
+header{background:var(--paper);color:#161616;padding:12px 16px 3px;margin-bottom:-1px;position:relative}
+h1{font:400 21px/1.1 "Black Han Sans","Malgun Gothic",sans-serif;margin:0}
 h2{font-size:16px;margin:0 0 10px}
-p{margin:0 0 10px;color:var(--soft);font-size:15px}
-button,.pick{font:600 16px/1.2 var(--f);min-height:44px;padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
-.pick{display:inline-flex;align-items:center;position:relative}
-.main{background:var(--red);border-color:var(--red);color:#1d0a08}
-.pick:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+p{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+button,.pick{font:600 15px/1.2 var(--f);min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.pick{position:relative}
+.main{background:var(--red);color:#1d0a08}
+.pick:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
-button[aria-pressed=true],button[aria-selected=true]{background:#fff;border-color:#fff;color:var(--deep)}
+button[aria-pressed=true]{background:#fff;color:#161616}
 button:disabled{opacity:.4;cursor:default}
-#stage{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 16px}
-#paper{background:var(--paper);border-radius:3px;box-shadow:0 8px 0 var(--deep);padding:14px;display:grid;place-items:center;height:var(--ph);position:relative;overflow:hidden}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stage{position:sticky;top:0;z-index:2;background:var(--paper)}
+#paper{background:var(--paper);display:grid;place-items:center;height:var(--ph);position:relative;overflow:hidden}
 #paper.drop{outline:4px dashed var(--red);outline-offset:-10px}
 #view{max-width:100%;max-height:100%;display:block}
 #view.live{touch-action:none;cursor:crosshair}
 #view.move{cursor:move}
-#hint{color:#3b2f73;text-align:center;max-width:22em;margin:0;font-size:16px}
-#busy{position:absolute;left:10px;top:10px;background:var(--deep);padding:4px 10px;border-radius:6px;font-size:14px}
+#hint{color:#444;text-align:center;max-width:19em;margin:0;font-size:16px}
+#busy{position:absolute;right:12px;top:8px;background:#161616;color:#fff;padding:4px 12px;border-radius:14px;font-size:14px}
+#side{padding:14px 16px 24px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.row+.row,.row+p,.row+div,div+.row,textarea+.row,input+.row,details+.row{margin-top:10px}
-#side{display:contents}
-#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:sticky;top:calc(var(--ph) + 24px);z-index:2;background:var(--bg);padding-bottom:8px}
-#tabs button{padding:7px 2px 6px;font-size:13px;line-height:1.1;word-break:keep-all;display:grid;justify-items:center;gap:4px}
-.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#tabs .ic{width:24px;height:24px}
-button:has(>.ic),.pick:has(>.ic){display:inline-flex;align-items:center;gap:7px}
-#info{margin:6px 0 10px}
-section{border-top:1.5px solid var(--line);padding:16px 0}
+.row>button,.row>.pick{flex:1 1 auto}
+.row+.row,.row~p,.row+div,div+.row,textarea+.row,input+.row,details+.row{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles>button{flex-direction:column;min-height:78px;padding:10px 4px;font-size:14px;word-break:keep-all}
+.tiles:has(>#inv[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles .ic{width:24px;height:24px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#tabs button{background:none;color:var(--soft);flex-direction:column;gap:3px;padding:4px 0;font-size:13px;white-space:nowrap}
+#tabs .ic{width:54px;height:30px;padding:4px 16px;border-radius:15px}
+#tabs button[aria-selected=true]{color:#fff}
+#tabs button[aria-selected=true] .ic{background:#fff;color:#161616}
+#info{margin:6px 0 10px;font-size:14px}
+section{border-top:1px solid var(--line);padding:18px 0}
 .panel>section:first-child{border-top:0;padding-top:4px}
-label.s{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.6em;align-items:center;gap:10px;min-height:44px}
-label.s output{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--red);height:32px;margin:0;touch-action:pan-y}
-textarea,input[type=text]{width:100%;font:16px/1.4 var(--f);padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--deep);color:#fff;display:block}
-#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#modes button{padding:4px 4px 8px;display:grid;gap:6px;justify-items:center}
-#modes canvas{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:5px;display:block}
+label.s{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.2em;align-items:center;gap:10px;min-height:46px}
+label.s output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;touch-action:pan-y;cursor:pointer;border-radius:18px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--on) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--on)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--red)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+textarea,input[type=text]{width:100%;font:16px/1.4 var(--f);padding:12px 14px;border:0;border-radius:14px;background:var(--tile);color:#fff;display:block;resize:none}
+::placeholder{color:#a5a5a5}
+#modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+#modes button{flex-direction:column;gap:5px;padding:0;background:none;color:var(--soft);font-size:13px;white-space:nowrap;border-radius:12px}
+#modes canvas{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;display:block}
+#modes button[aria-pressed=true]{color:#fff}
+#modes button[aria-pressed=true] canvas{outline:3px solid var(--red);outline-offset:2px}
+#colors{margin-top:14px}
+#colors button{padding:8px 6px;font-size:14px}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}
+#colors button[aria-pressed=true] .dot{border-color:#b9b9b9}
+#fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#fonts button{padding:6px 2px;white-space:nowrap}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
-.job{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1.5px solid var(--line)}
-.job img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:4px}
+.job{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:var(--tile)}
+.job+.job{margin-top:8px}
+.job button{background:var(--on)}.job button.main{background:var(--red)}
+.job img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px}
 .job b{display:block;overflow-wrap:anywhere}
-.key{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.key{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 [hidden]{display:none!important}
-@media(max-height:520px){:root{--ph:78vh}#stage,#tabs{position:static}}
-/* Phone held upright: one screen like an app. Picture on top, controls as pages you swipe sideways, menu at the bottom */
 #pager{display:none}
+/* Phone held upright: one screen like an app. Picture on top, controls as pages you swipe sideways, menu at the bottom */
 @media(max-width:859px) and (min-height:521px){
   body{overflow:hidden}
-  main{height:100vh;height:100svh;display:flex;flex-direction:column;padding:8px 12px 6px}
-  header{margin-bottom:6px;flex:none}h1{font-size:22px}
-  #stage{position:static;flex:1 1 0;min-height:120px;padding:0 0 10px}
-  #paper{height:100%;padding:8px}
-  #side{display:flex;flex-direction:column;flex:none;height:50vh;height:min(50svh,440px)}
-  #cropbar{overflow-y:auto}
-  #info{order:1;flex:none;margin:0 0 4px;font-size:14px;line-height:1.35}
+  main{height:100vh;height:100svh;display:flex;flex-direction:column}
+  header{flex:none}
+  #stage{position:static;flex:1 1 0;min-height:120px;padding-bottom:22px}
+  #paper{height:100%}
+  #side{position:relative;z-index:3;display:flex;flex-direction:column;flex:none;height:54vh;height:min(54svh,460px);margin-top:-22px;padding:12px 16px max(6px,env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:22px 22px 0 0}
+  #cropbar{overflow-y:auto;padding-top:8px}
+  #info{order:1;flex:none;margin:0 0 8px;line-height:1.35;text-align:center}
   #info:empty{display:none}
-  .panel{order:2;flex:1 1 0;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  #pager{order:1;display:flex;gap:2px;flex:none;margin:0 0 12px;padding:3px;border-radius:14px;background:var(--tile)}
+  #pager button{flex:1 1 0;min-height:44px;padding:4px 2px;border-radius:11px;background:none;color:var(--soft);white-space:nowrap}
+  #pager button[aria-current]{background:var(--on);color:#fff}
+  .panel{order:2;flex:1 1 0;min-height:0;display:flex;margin:0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
   .panel::-webkit-scrollbar{display:none}
-  .panel>section,.panel>section:first-child{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;border-top:0;padding:2px}
-  #pager{order:1;display:flex;gap:4px;flex:none;margin:0 0 8px;border-bottom:1.5px solid var(--line)}
-  #pager button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);font-size:15px;white-space:nowrap}
-  #pager button[aria-current]{color:#fff;border-bottom-color:#fff;font-weight:700}
+  .panel>section,.panel>section:first-child{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;border-top:0;padding:4px 16px;scrollbar-width:none}
   .panel:not(#p-jobs)>section>h2:first-child{display:none}
-  #tabs{order:4;position:static;flex:none;padding:6px 0 0;border-top:1.5px solid var(--line)}
-  #modes{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-  #modes button{font-size:12px;padding:3px 2px 6px;gap:4px;word-break:keep-all}
+  #tabs{order:4;flex:none;padding-top:6px}
 }
-@media(min-width:860px){:root{--ph:min(78vh,800px)}main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:16px 36px;padding-top:20px}header{grid-column:1/-1}h1{font-size:44px}#stage{align-self:start;top:12px;padding-top:0}#side{display:block}#tabs{position:static}}
+/* Short phones: a taller tray and tighter rows, so each page still fits without scrolling */
+@media(max-width:859px) and (min-height:521px) and (max-height:811px){
+  #side{height:min(62vh,440px);height:min(62svh,440px);padding-top:8px}#info{margin-bottom:5px}#pager{margin-bottom:6px}#pager button{min-height:40px}
+  .panel>section,.panel>section:first-child{padding-top:4px;padding-bottom:2px}
+  .tiles>button{min-height:66px;padding:6px 4px;gap:5px}label.s{min-height:42px}#fonts{gap:6px}#fonts button{min-height:40px}
+  #modes,#colors{margin-top:10px}.row+.row,.row~p,.row+div,div+.row,details+.row{margin-top:8px}#tabs{padding-top:2px}
+}
+/* Computer, or a phone on its side: drawing table on the left, tool tray on the right */
+@media(min-width:860px),(min-width:560px) and (max-height:520px){
+  body{overflow:hidden}
+  main{height:100vh;height:100svh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(300px,36vw,460px)}
+  header{padding:20px 28px 6px}h1{font-size:clamp(21px,2.6vw,34px)}
+  #stage{position:static;grid-area:2/1;padding-bottom:14px}
+  #paper{height:100%}
+  #side{grid-area:1/2/3/3;overflow-y:auto;padding:0 clamp(16px,2vw,28px) 28px;scrollbar-width:thin;scrollbar-color:var(--on) transparent}
+  #tabs{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px}
+  #cropbar{padding-top:24px}
+}
 </style></head><body>
 <main>
 <header><h1>타투 도안 만들기</h1></header>
@@ -89,33 +125,34 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 <p id="info" role="status"></p>
 <div class="panel" id="p-design">
 <section data-label="스타일"><div class="row"><label class="pick main">도안 만들 사진 고르기<input id="file" type="file" accept="image/*"></label></div>
-<h2 style="margin-top:14px">스타일 고르기</h2><div id="modes"></div></section>
-<section data-label="자르기"><div class="row"><button id="crop">사진 자르기</button><button id="orig" aria-pressed="false">원본 보기</button><button id="mirror" aria-pressed="false">그림 좌우 반전</button><button id="bg" aria-pressed="false">단색 배경 지우기</button><button id="inv" aria-pressed="false">명암 뒤집기</button></div></section>
+<div id="modes" role="group" aria-label="스타일 고르기"></div><div class="row" id="colors" role="group" aria-label="도안 색"></div></section>
+<section data-label="자르기"><div class="row tiles"><button id="crop">사진 자르기</button><button id="orig" aria-pressed="false">원본 보기</button><button id="mirror" aria-pressed="false">그림 좌우 반전</button><button id="bg" aria-pressed="false">단색 배경 지우기</button><button id="inv" aria-pressed="false">명암 뒤집기</button></div></section>
 <section data-label="다듬기"><h2>다듬기</h2><div id="sliders"></div>
 <details><summary>더 세밀하게</summary><div id="sliders2"></div></details>
 <div class="row"><button id="reset">처음 값으로</button></div></section>
-<section data-label="색"><h2>색</h2><div class="row" id="colors"></div></section>
 </div>
 <div class="panel" id="p-draw" hidden>
-<section data-label="펜"><h2>펜과 지우개</h2><div class="row" id="tools"></div><div id="brushbox"></div>
+<section data-label="펜"><h2>펜과 지우개</h2><div class="row tiles" id="tools"></div><div id="brushbox"></div>
 <div class="row"><button id="undo" disabled>되돌리기</button><button id="redoop" disabled>다시 하기</button></div></section>
 <section data-label="글자"><h2>글자</h2><textarea id="text" rows="2" maxlength="120" placeholder="이름, 날짜, 문구" aria-label="도안에 넣을 글자"></textarea>
 <div class="row"><button id="addtext" class="main">새 글자 넣기</button><button id="deltext">고른 글자 빼기</button></div>
-<div id="textopts"><h2>글꼴</h2><div class="row" id="fonts"></div><div id="textsl"></div></div></section>
+</section>
+<section data-label="글꼴" id="textopts"><h2>글꼴</h2><div class="row" id="fonts"></div><div id="textsl"></div></section>
 </div>
 <div class="panel" id="p-body" hidden>
-<section data-label="카메라"><p>몸 사진도 이 화면 안에서만 쓰고 밖으로 보내지 않습니다. 한 손가락이나 마우스로 끌어 옮기고, 두 손가락이나 마우스 휠로 크기를 바꿉니다.</p>
-<h2>실시간 카메라</h2><p>카메라 화면 위에 도안이 떠 있어서 몸에 대 보며 위치와 크기를 맞출 수 있습니다. 도안은 화면에 고정되어 있고 몸의 움직임을 따라가지는 않습니다.</p>
-<div class="row"><button id="live" class="main">실시간 카메라 켜기</button><button id="camflip" hidden>앞뒤 카메라 바꾸기</button><button id="camshot" hidden>이 장면 찍기</button></div>
-<p id="liveinfo" hidden style="margin-top:10px"></p></section>
+<section data-label="카메라"><h2>실시간 카메라</h2>
+<div class="row"><button id="live" class="main">실시간 카메라 켜기</button><button id="camflip" hidden>앞뒤 바꾸기</button><button id="camshot" hidden>이 장면 찍기</button></div>
+<p id="liveinfo" hidden></p>
+<p>카메라 화면 위에 도안을 띄워 몸에 대 봅니다. 한 손가락으로 옮기고 두 손가락으로 크기를 바꿉니다. 컴퓨터에서는 마우스와 휠을 씁니다. 도안은 화면에 고정되어 몸을 따라가지 않습니다.</p>
+<p>몸 사진과 카메라 화면은 밖으로 보내지 않습니다.</p></section>
 <section data-label="몸 사진"><h2>몸 사진</h2>
 <div class="row"><label class="pick main">몸 사진 넣기<input id="bodyfile" type="file" accept="image/*"></label><button id="bodysave">합친 사진 저장</button></div>
 <div id="bodysl"></div><div class="row"><button id="posereset">가운데로</button></div></section>
 </div>
 <div class="panel" id="p-save" hidden>
-<section data-label="크기"><h2>실제 크기</h2><div id="size"></div>
-<div class="row"><button id="flip" aria-pressed="false">글자까지 뒤집어 저장</button></div></section>
-<section data-label="저장"><h2>저장</h2><div class="row"><button id="save" class="main">도안 저장 (투명 배경)</button><button id="a4">A4 한 장으로 저장</button></div></section>
+<section data-label="저장"><h2>실제 크기와 저장</h2><div id="size"></div>
+<div class="row"><button id="flip" aria-pressed="false">글자까지 뒤집어 저장</button></div>
+<div class="row"><button id="save" class="main">도안 저장 (투명 배경)</button><button id="a4">A4 한 장으로 저장</button></div></section>
 <section data-label="A4 나누기"><h2>A4 여러 장으로 나누기</h2><p id="tileinfo"></p><div class="row"><button id="pdf">전체를 PDF 한 파일로</button></div><div class="row" id="pages"></div></section>
 <section data-label="가는 선"><h2>가는 선과 붙은 선 찾기</h2><p>아래 숫자는 참고용 시작값입니다. 쓰는 바늘과 부위에 맞게 직접 정하세요.</p>
 <div class="row"><button id="check" aria-pressed="false">화면에 표시</button></div><div id="checksl"></div>
@@ -339,7 +376,7 @@ $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-c
 for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
 for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
 $('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
-$('colors').innerHTML=btns(COLORS,'color');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
+$('colors').innerHTML=COLORS.map(([v,n])=>`<button data-color="${v}"><span class="dot" style="background:${v}"></span>${n}</button>`).join('');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
 $('fonts').innerHTML=FONTS.map(([f,n],i)=>`<button data-font="${i}" style="font-family:'${f}','Song Myung',serif;font-weight:400;font-size:19px">${n}</button>`).join('');
 $('sliders').innerHTML=SL.map(slider).join('');$('sliders2').innerHTML=SL2.map(slider).join('');
 $('brushbox').innerHTML=slider(['brush','굵기',1,60]);
@@ -407,7 +444,7 @@ function paint(){
   if(k==='orig')x.drawImage(src,0,0);
   if(k==='body'){x.drawImage(body,0,0);if(!artCache)artCache=finished();placed(x,w,h,artCache)}
   if(k==='live'){frame(x,w,h);if(!artCache)artCache=finished();placed(x,w,h,artCache)}
-  if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h;x.fillStyle='rgba(20,10,60,.62)';x.beginPath();x.rect(0,0,w,h);x.rect(X,Y,A,B);x.fill('evenodd');
+  if(k==='crop'){x.drawImage(full,0,0);const c=cropping,X=c.x*w,Y=c.y*h,A=c.w*w,B=c.h*h;x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.rect(0,0,w,h);x.rect(X,Y,A,B);x.fill('evenodd');
     x.strokeStyle='#ff5b4a';x.lineWidth=2.5*px;x.strokeRect(X,Y,A,B);x.fillStyle='#ff5b4a';for(const a of[0,.5,1])for(const b of[0,.5,1])if(a!==.5||b!==.5){x.beginPath();x.arc(X+A*a,Y+B*b,(a===.5||b===.5?5:8)*px,0,7);x.fill()}}
   if(k==='design'){
     artCache=null;const c=finished(),show=tab==='save'&&checking&&marks;x.globalAlpha=show?.4:1;x.drawImage(c,0,0);x.globalAlpha=1;
@@ -417,7 +454,7 @@ function paint(){
 }
 const fit=()=>{let w=st.cm,h=w*H/W;if(h>90){h=90;w=h*W/H}return[w,h]};
 const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
-const set=(k,v,u='')=>{$(k).value=v;$('o-'+k).value=v+u};
+const set=(k,v,u='')=>{const e=$(k);e.value=v;e.style.setProperty('--p',(v-e.min)/(e.max-e.min)*100+'%');$('o-'+k).value=v+u};
 const mark=(id,k,v,attr='aria-pressed')=>{for(const b of $(id).children)b.setAttribute(attr,b.dataset[k]===String(v))};
 function ui(){
   mark('tabs','tab',tab,'aria-selected');mark('modes','mode',st.mode);mark('colors','color',st.color);mark('tools','tool',tool);
@@ -434,7 +471,7 @@ function ui(){
   $('live').textContent=cam?'카메라 끄기':'실시간 카메라 켜기';$('camflip').hidden=$('camshot').hidden=!cam;
   view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',!!cropping||tab==='body'||(tab==='draw'&&tool==='text'));
   if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
-    const say={design:sample?'지금 보이는 장미는 예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:`완성 크기 가로 ${a.toFixed(1)}cm, 세로 ${b.toFixed(1)}cm`,jobs:''}[tab];
+    const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:`완성 크기 가로 ${a.toFixed(1)}cm, 세로 ${b.toFixed(1)}cm`,jobs:''}[tab];
     $('info').textContent=[note,say].filter(Boolean).join(' ');
     $('a4').disabled=a>19||b>26.4;
     $('tileinfo').textContent=n>1?`이 크기는 A4 ${n}장입니다(가로 ${p.cols}장, 세로 ${p.rows}장${p.land?', 종이를 눕혀서':''}). 장마다 1cm씩 겹치고 맞춤 표시가 들어갑니다. 인쇄할 때 '실제 크기(100%)'를 고르세요.`:'이 크기는 A4 한 장에 들어갑니다. 가로 길이를 키우면 여러 장으로 나뉩니다.';
