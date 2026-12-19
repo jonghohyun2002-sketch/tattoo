@@ -28,6 +28,8 @@ button:disabled{opacity:.4;cursor:default}
 #view{max-width:100%;max-height:100%;display:block}
 #view.live{touch-action:none;cursor:crosshair}
 #view.move{cursor:move}
+.row:has(>#camflip:not([hidden])){justify-content:center;gap:28px}
+#live[data-on=true],#camflip{flex:0 0 60px;height:60px;padding:0;border-radius:50%}#live[data-on=true] .ic,#camflip .ic{width:26px;height:26px}
 #camshot{display:flex;width:76px;height:76px;margin:16px auto 14px;padding:0;border-radius:50%;background:#fff;color:#161616;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #161616}
 #camshot .ic{width:32px;height:32px}#camshot:active{background:var(--red)}
 .row~#livehelp{margin-top:12px}
@@ -163,7 +165,7 @@ summary{cursor:pointer;min-height:46px;padding:11px 0;font-weight:600;margin-rig
 </div>
 <div class="panel" id="p-body" hidden>
 <section data-label="카메라"><h2>실시간 카메라</h2>
-<div class="row"><button id="live" class="main">실시간 카메라 켜기</button><button id="camflip" hidden>앞뒤 바꾸기</button></div>
+<div class="row"><button id="live" class="main">실시간 카메라 켜기</button><button id="camflip" aria-label="앞뒤 카메라 바꾸기" hidden></button></div>
 <button id="camshot" aria-label="이 장면 찍기" hidden></button>
 <p id="liveinfo" hidden></p>
 <div id="livehelp"><p>카메라 화면 위에 도안을 띄워 몸에 대 봅니다. 도안은 화면에 고정되어 몸을 따라가지 않습니다.</p>
@@ -382,7 +384,8 @@ const design=mk(1,1), layer=mk(1,1), view=$('view');
 const btns=(a,k)=>a.map(([v,n])=>`<button data-${k}="${v}">${n}</button>`).join('');
 const slider=([k,n,a,b,s=1])=>`<label class="s" id="l-${k}"><span>${n}</span><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"><input class="num" id="o-${k}" type="text" inputmode="${a<0?'text':'decimal'}" autocomplete="off" aria-label="${n} 숫자로 입력"></label>`;
 // Line icons drawn with the text colour, so they follow pressed and normal states
-const IC={reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
+const IC={camoff:'<path d="M2 2l20 20M9.5 4H15l2 3h3a2 2 0 0 1 2 2v9M18 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3M9.5 11a3.5 3.5 0 0 0 5 5"/>',camflip:'<path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/>',
+  reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
   design:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
   draw:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>',
   body:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
@@ -401,7 +404,7 @@ const IC={reset:'<path d="M3 3v5h5M3.5 8a9.5 9.5 0 1 1-1 5"/>',
   redo:'<path d="M21 7v6h-6M3 17a9 9 0 0 1 15-6.7L21 13"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-controls="p-${k}">${ic(k)}<span>${n}</span></button>`).join('');
-for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['posereset','reset'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
+for(const[id,k]of[['crop','crop'],['orig','orig'],['mirror','mirror'],['bg','bg'],['inv','inv'],['undo','undo'],['redoop','redo'],['reset','reset'],['camshot','body'],['camflip','camflip'],['posereset','reset'],['save','save'],['a4','photo']])$(id).insertAdjacentHTML('afterbegin',ic(k));
 for(const id of['file','bodyfile'])$(id).parentElement.insertAdjacentHTML('afterbegin',ic('photo'));
 $('modes').innerHTML=MODES.map(([k,n])=>`<button data-mode="${k}"><canvas id="th-${k}" width="10" height="10"></canvas>${n}</button>`).join('');
 $('colors').innerHTML=COLORS.map(([v,n])=>`<button data-color="${v}"><span class="dot" style="background:${v}"></span>${n}</button>`).join('');$('tools').innerHTML=TOOLS.map(([v,n])=>`<button data-tool="${v}">${ic(v)}${n}</button>`).join('');
@@ -521,7 +524,7 @@ function ui(){
   $('undo').disabled=!ops.length;$('redoop').disabled=!undone.length;
   const t=texts[sel];$('deltext').disabled=!t;$('textopts').hidden=!t;if(t){set('tsize',t.z);set('trot',t.r,'°');mark('fonts','font',t.f)}
   $('bodysave').disabled=!body;$('fit').hidden=!body&&!cam;
-  $('live').textContent=cam?'카메라 끄기':'실시간 카메라 켜기';$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam;
+  {const b=$('live'),on=!!cam;if(b.dataset.on!==String(on)){b.dataset.on=on;b.className=on?'':'main';b.innerHTML=on?ic('camoff'):ic('body')+'실시간 카메라 켜기';if(on)b.setAttribute('aria-label','카메라 끄기');else b.removeAttribute('aria-label')}}$('camflip').hidden=$('camshot').hidden=!cam;$('livehelp').hidden=!!cam;
   view.classList.toggle('live',!!cropping||tab==='draw'||tab==='body');view.classList.toggle('move',!!cropping||tab==='body'||(tab==='draw'&&tool==='text'));
   if(W){const[a,b]=fit(),p=plan(a,b),n=p.cols*p.rows;
     const say={design:sample?'예시 그림입니다. 사진을 넣어 시작하세요.':'',draw:tool==='text'?'글자를 누르면 골라지고, 끌면 움직입니다.':'종이 위를 문질러 그리거나 지우세요.',body:'',save:`완성 크기 가로 ${a.toFixed(1)}cm, 세로 ${b.toFixed(1)}cm`,jobs:''}[tab];
